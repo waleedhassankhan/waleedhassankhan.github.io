@@ -1,434 +1,427 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Waleed Hassan Khan — Senior AI Engineer focused on LLM applications, RAG architectures, retrieval systems and applied AI.">
-  <meta name="theme-color" content="#f7f7f4">
-  <title>Waleed Hassan Khan — Senior AI Engineer | LLMs & RAG</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --canvas: #f7f7f4;
-      --canvas-soft: #fafaf7;
-      --card: #ffffff;
-      --ink: #26251e;
-      --body: #5a5852;
-      --muted: #807d72;
-      --orange: #f54e00;
-      --orange-active: #d04200;
-      --line: #e6e5e0;
-      --line-soft: #efeee8;
-      --line-strong: #cfcdc4;
-      --green: #1f8a65;
-      --max: 1160px;
-      --sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --mono: "DM Mono", "SFMono-Regular", Consolas, monospace;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waleed Hassan Khan — Senior AI Engineer | LLMs & RAG</title>
+<meta name="description" content="Waleed Hassan Khan — Senior AI Engineer focused on LLM applications, RAG architectures, retrieval systems and applied AI.">
+<meta name="theme-color" content="#04061a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{
+  color-scheme:dark;
+  --space:#04061a;--navy:#0b1138;--blue:#1f3fc4;--gold:#ffb52e;--red:#d92f26;--orange:#ff8a2b;--sky:#dcebfa;--ink:#10142e;--paper:#fffdf8;
+  --pad:max(4vw,18px);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--space)}
+body{margin:0;background:var(--space);color:#fff;font:400 16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 86px; }
-    body {
-      margin: 0;
-      color: var(--ink);
-      background: var(--canvas);
-      font-family: var(--sans);
-      font-size: 16px;
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; text-decoration: none; }
-    a:hover { color: var(--orange); }
-    .container { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+/* loader */
+#load{display:none;position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 50%,#141a40,#04061a 60%);place-items:center;transition:opacity .9s}
+.js #load{display:grid}
+#load.gone{opacity:0;pointer-events:none}
+#load svg{width:min(44vw,240px);overflow:visible}
+#load output{position:absolute;top:26px;right:var(--pad);font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 
-    nav {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(247,247,244,.92);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--line);
-    }
-    .nav-inner {
-      min-height: 68px; display: flex; align-items: center;
-      justify-content: space-between; gap: 24px;
-    }
-    .brand { font-size: 19px; font-weight: 700; letter-spacing: -.06em; }
-    .brand span { color: var(--orange); }
-    .links { display: flex; align-items: center; gap: 27px; color: var(--body); font-size: 13px; font-weight: 500; }
-    .links a:hover { color: var(--orange); }
-    .menu-toggle { display: none; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); border-radius: 7px; padding: 8px 11px; font: 500 12px var(--sans); cursor: pointer; }
+/* bar */
+.bar{position:fixed;z-index:20;top:0;left:0;right:0;padding:16px var(--pad);display:flex;align-items:center;justify-content:space-between;gap:16px;pointer-events:none;transition:color .3s}
+.bar>*{pointer-events:auto}
+.logo{flex:none;font-weight:800;font-size:19px;letter-spacing:-.04em;text-decoration:none}
+.pill{display:flex;border:1px solid rgba(255,255,255,.55);border-radius:99px;padding:3px;background:rgba(4,6,26,.5)}
+.pill a{padding:8px 14px;border-radius:99px;text-decoration:none;font-size:14px;font-weight:500;line-height:1.3}
+.pill a:hover{background:rgba(255,255,255,.16)}
+.pill a.on{background:#fff;color:var(--ink)}
+.end{display:flex;align-items:center;gap:18px;flex:none}
+#sun{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;border:0;background:none;font-size:14px;font-weight:600;opacity:0;visibility:hidden;transition:opacity .3s}
+#sun.on{opacity:1;visibility:visible}
+#sun svg{width:20px;height:20px}
+.mail{font-weight:600;font-size:15px;text-underline-offset:4px}
+.bar.light{color:var(--ink)}
+.bar.light .pill{background:var(--paper);border-color:var(--ink)}
+.bar.light .pill a:hover{background:#e6e9f5}
+.bar.light .pill a.on{background:var(--ink);color:#fff}
+#next{position:fixed;z-index:20;right:var(--pad);bottom:22px;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid rgba(255,255,255,.7);background:rgba(4,6,26,.6);font-weight:600;font-size:14px;transition:opacity .3s}
+#next:hover{background:#fff;color:var(--ink)}
+#next.off{opacity:0;visibility:hidden}
 
-    .hero { padding: 112px 0 96px; }
-    .hero-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 76px; align-items: center; }
-    .eyebrow, .kicker {
-      color: var(--muted); text-transform: uppercase; letter-spacing: .13em;
-      font-size: 11px; font-weight: 600;
-    }
-    .eyebrow { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 24px; }
-    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
-    h1 {
-      max-width: 760px; margin: 0 0 25px;
-      font-size: clamp(48px, 7vw, 76px); line-height: 1.06;
-      letter-spacing: -.075em; font-weight: 400;
-    }
-    h1 .accent { color: var(--orange); }
-    .lead { max-width: 690px; color: var(--body); font-size: 18px; line-height: 1.7; }
-    .buttons { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 32px; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-height: 42px; padding: 10px 17px; border-radius: 8px;
-      border: 1px solid var(--line-strong); background: var(--card);
-      color: var(--ink); font-size: 13px; font-weight: 500; transition: .18s ease;
-    }
-    .btn:hover { border-color: var(--ink); color: var(--ink); transform: translateY(-1px); }
-    .btn.primary { background: var(--orange); border-color: var(--orange); color: white; }
-    .btn.primary:hover { background: var(--orange-active); border-color: var(--orange-active); color: white; }
+/* 3D chapters */
+.ch{position:relative;height:var(--h)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:88px var(--pad) 26px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.scrim::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(4,6,22,.66),rgba(4,6,22,0) 52%),linear-gradient(0deg,rgba(4,6,22,.5),rgba(4,6,22,0) 34%)}
+.big{flex:none;font-weight:700;font-size:clamp(46px,8.6vw,136px);line-height:.92;letter-spacing:-.055em;text-wrap:balance}
+.line{max-width:46ch;font-size:17px;text-shadow:0 1px 14px rgba(4,6,26,.7)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:99px;border:1px solid #fff;background:transparent;font-weight:600;font-size:15px;text-decoration:none}
+.btn:hover,.btn.full{background:#fff;color:var(--ink)}
+.btn.full:hover{background:var(--gold);border-color:var(--gold)}
 
-    .code-card {
-      overflow: hidden; border: 1px solid var(--line); border-radius: 12px;
-      background: var(--card);
-    }
-    .code-top {
-      display: flex; align-items: center; gap: 7px; padding: 13px 16px;
-      border-bottom: 1px solid var(--line); color: var(--muted);
-      font: 11px var(--mono);
-    }
-    .window-dot { width: 7px; height: 7px; border-radius: 50%; background: #d5d3cb; }
-    .filename { margin-left: 7px; }
-    .code-content { padding: 24px 22px 27px; background: var(--canvas-soft); font: 12px/2.1 var(--mono); color: var(--body); }
-    .code-content .key { color: #8b4d2d; }
-    .code-content .value { color: var(--green); }
-    .code-content .punct { color: var(--muted); }
-    .code-note { padding: 13px 17px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+#intro .stage{justify-content:flex-end}
+#intro h1{font-size:clamp(28px,3.4vw,46px);font-weight:700;letter-spacing:-.04em;line-height:1.05;margin-bottom:8px}
 
-    section { padding: 82px 0; border-top: 1px solid var(--line); }
-    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 28px; margin-bottom: 32px; }
-    .kicker { color: var(--orange); }
-    h2 { margin: 8px 0 0; font-size: clamp(31px, 4vw, 43px); line-height: 1.15; letter-spacing: -.06em; font-weight: 400; }
-    .section-intro { max-width: 690px; margin: 16px 0 0; color: var(--body); }
-    .about-copy { max-width: 900px; color: var(--body); font-size: 17px; }
-    .stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 35px;
-      border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card);
-    }
-    .stat { padding: 21px 24px; border-right: 1px solid var(--line); }
-    .stat:last-child { border-right: 0; }
-    .stat strong { display: block; font-size: 19px; font-weight: 600; letter-spacing: -.04em; }
-    .stat span { color: var(--muted); font-size: 12px; }
+#nodes{position:absolute;inset:0}
+#wire{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#wire path{fill:none;stroke:#f5e58a;stroke-width:1.6}
+.node{position:absolute;width:190px;transform:translate(-9px,-9px);opacity:.25;transition:opacity .5s}
+.node.lit{opacity:1}
+.node::before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#fff 0 22%,#ffe9a8 34%,rgba(255,215,120,0) 72%);transform:scale(2.4)}
+.node div{padding:12px 0 0 16px}
+.node b{display:block;font-size:23px;line-height:1.1;letter-spacing:-.035em}
+.node span{display:block;font-size:14px;line-height:1.4;margin-top:4px;color:#dfe5ff}
 
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .skill, .project, .job, .step {
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    }
-    .skill { padding: 22px; }
-    .skill h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; letter-spacing: -.025em; }
-    .skill p { margin: 0; color: var(--body); font-size: 13px; line-height: 1.7; }
-    .skill .index { display: block; margin-bottom: 17px; color: var(--orange); font: 11px var(--mono); }
+#study .spot{position:absolute;left:0;top:0;min-height:44px;padding:0 14px 0 10px;display:flex;align-items:center;gap:8px;border:0;border-radius:99px;background:rgba(5,8,34,.82);font-weight:600;font-size:14px;white-space:nowrap}
+#study .spot::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--gold)}
+#study .spot:hover{background:#fff;color:var(--ink)}
 
-    .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    .project { overflow: hidden; }
-    .project-banner {
-      min-height: 145px; padding: 20px 22px; display: flex; flex-direction: column;
-      justify-content: space-between; background: var(--canvas-soft); border-bottom: 1px solid var(--line);
-    }
-    .project-number { color: var(--muted); font: 11px var(--mono); }
-    .project-banner h3 { max-width: 360px; margin: 20px 0 0; font-size: 25px; line-height: 1.15; letter-spacing: -.055em; font-weight: 400; }
-    .project-body { padding: 21px 22px 23px; }
-    .project-body p { margin: 0; color: var(--body); font-size: 13px; line-height: 1.75; }
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 17px; }
-    .tag { padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--canvas); color: var(--body); font: 10px var(--mono); }
-    .project-note { margin-top: 12px !important; color: var(--muted) !important; font-size: 11px !important; }
+.panel{width:min(42vw,540px);overflow-y:auto;scrollbar-width:thin;background:rgba(7,10,40,.88);border-radius:20px;padding:22px 24px}
+.panel h3{font-size:25px;line-height:1.1;letter-spacing:-.035em;font-weight:700}
+.panel p{font-size:15px;line-height:1.55;margin-top:10px;color:#e4e8fb}
+.panel .note{font-size:13px;color:#b9c2ec}
+.tags{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:13px;font-weight:600;color:#ffd58a}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tabs button{flex:1;height:44px;border:0;background:none;padding:0;position:relative}
+.tabs button::after{content:"";position:absolute;left:0;right:0;top:20px;height:4px;border-radius:4px;background:rgba(255,255,255,.28)}
+.tabs button.on::after{background:var(--gold)}
+.deck{display:grid}
+.deck>article{grid-area:1/1;transition:opacity .35s}
+.live .deck>article:not(.on){opacity:0;visibility:hidden}
+.panel dl{margin:0;display:grid;gap:11px}
+.panel dt{font-weight:700;font-size:15px}
+.panel dd{margin:0;font-size:14px;line-height:1.45;color:#dfe5fb}
+.panel label{display:block;font-weight:600;margin-bottom:8px}
+textarea{width:100%;height:112px;resize:none;border:1px solid #8c98d8;border-radius:12px;background:#fff;color:var(--ink);padding:12px 14px;font-size:16px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:16px}
+.facts b{display:block;font-size:22px;letter-spacing:-.03em;line-height:1.2}
+.facts span{font-size:14px;color:#dfe5fb}
 
-    .timeline { display: grid; gap: 12px; }
-    .job { padding: 22px 24px; }
-    .job-top { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; }
-    .job h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.025em; }
-    .job .date { color: var(--muted); font: 11px var(--mono); white-space: nowrap; }
-    .job .role { margin: 3px 0 10px; color: var(--orange); font-size: 12px; font-weight: 500; }
-    .job p { max-width: 900px; margin: 0; color: var(--body); font-size: 13px; line-height: 1.75; }
+/* bright half */
+main .flat{position:relative;z-index:2;color:var(--ink);padding:clamp(64px,8vw,120px) var(--pad)}
+.in{max-width:1280px;margin:auto}
+.flat h2{font-weight:700;font-size:clamp(36px,5.6vw,78px);line-height:.98;letter-spacing:-.05em;text-wrap:balance;margin-bottom:clamp(28px,4vw,54px);max-width:16ch}
+#skills{background:var(--sky);border-radius:32px 32px 0 0}
+.bento{display:grid;grid-template-columns:minmax(0,1.05fr) repeat(2,minmax(0,1fr));gap:14px}
+.flip{grid-row:span 3;border:0;padding:0;background:none;perspective:1400px;min-height:560px;text-align:left}
+.flip>span{display:block;position:relative;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.9,.3,1)}
+.flip[aria-pressed=true]>span{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;color:#fff;background:#0b1030}
+.face svg{position:absolute;inset:0;width:100%;height:100%}
+.face.front strong{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:31px;line-height:1.02;letter-spacing:-.035em;color:#f0d9a2}
+.face.front em{position:absolute;bottom:34px;left:0;right:0;text-align:center;font-style:normal;font-size:14px;color:#f0d9a2}
+.face.back{transform:rotateY(180deg);background:var(--gold);color:var(--ink);padding:28px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.face.back strong{font-size:29px;line-height:1.05;letter-spacing:-.04em}
+.pipe{display:grid;gap:0;font-weight:600;font-size:17px}
+.pipe span{padding:7px 0;border-top:1px solid rgba(16,20,46,.35)}
+.tile{border-radius:24px;padding:22px 24px;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+.tile svg{position:absolute;right:0;top:0;width:150px;height:120px}
+.tile h3{font-size:24px;letter-spacing:-.035em;line-height:1.08;margin-top:84px}
+.tile p{font-size:15px;line-height:1.45;margin-top:8px}
+#experience{background:var(--blue);color:#fff}
+.job{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:14px 48px;padding:34px 0;border-top:1px solid rgba(255,255,255,.45)}
+.job h3{font-size:clamp(26px,3vw,40px);letter-spacing:-.045em;line-height:1.05}
+.job small{display:block;font-size:16px;margin-top:10px;color:#ffdf9e;font-weight:600}
+.job time{display:block;font-size:16px;margin-top:2px}
+.job p{max-width:68ch;font-size:16.5px}
+#approach{background:var(--paper)}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 20px}
+.steps li{padding-top:34px;position:relative}
+.steps li::before{content:"";position:absolute;top:8px;left:0;right:-20px;height:3px;background:var(--ink)}
+.steps li:last-child::before{right:0}
+.steps li::after{content:"";position:absolute;top:0;left:0;width:19px;height:19px;border-radius:50%;background:var(--red)}
+.steps h3{font-size:21px;letter-spacing:-.03em}
+.steps p{font-size:15px;margin-top:6px}
+#credentials{background:var(--gold)}
+.creds li{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:4px 30px;align-items:baseline;padding:18px 0;border-top:1px solid rgba(16,20,46,.5)}
+.creds b{font-size:clamp(20px,2.4vw,30px);line-height:1.15;letter-spacing:-.035em}
+#close{background:linear-gradient(#bfe0fb,#eef7ff);overflow:hidden}
+#close h2{margin-bottom:22px}
+#close p{font-size:18px;max-width:58ch}
+.hang{display:grid;grid-template-columns:repeat(3,minmax(0,300px));justify-content:center;gap:clamp(14px,3vw,44px);margin-top:70px}
+.hang a{display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:3/4;border-radius:22px;padding:24px;color:#fff;text-decoration:none;position:relative;transform-origin:50% -60px;animation:sway 5s ease-in-out infinite alternate;box-shadow:0 22px 40px -18px rgba(16,20,46,.5)}
+.hang a::before{content:"";position:absolute;left:50%;top:-70px;height:84px;width:2px;background:var(--ink)}
+.hang a:nth-child(2){animation-delay:-2.2s}.hang a:nth-child(3){animation-delay:-3.7s}
+.hang svg{width:min(50%,120px)}
+.hang b{font-size:clamp(20px,2.2vw,28px);letter-spacing:-.04em;line-height:1.1}
+.hang span{display:block;font-size:14px;font-weight:500;letter-spacing:0;margin-top:6px;overflow-wrap:anywhere}
+@keyframes sway{from{transform:rotate(-2.6deg)}to{transform:rotate(2.6deg)}}
+footer{position:relative;z-index:2;background:var(--space);padding:26px var(--pad);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;font-size:14px}
 
-    .process { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .step { padding: 19px 20px; }
-    .step b { color: var(--orange); font: 11px var(--mono); }
-    .step h3 { margin: 10px 0 5px; font-size: 15px; font-weight: 600; }
-    .step p { margin: 0; color: var(--body); font-size: 12px; line-height: 1.65; }
-
-    .stack-panel {
-      display: grid; grid-template-columns: 180px 1fr; gap: 20px;
-      padding: 22px 0; border-top: 1px solid var(--line);
-    }
-    .stack-panel:last-child { border-bottom: 1px solid var(--line); }
-    .stack-panel h3 { margin: 0; font-size: 13px; font-weight: 600; }
-    .stack-panel p { margin: 0; color: var(--body); font-size: 13px; }
-
-    .cta { text-align: center; padding: 94px 0 100px; }
-    .cta h2 { max-width: 700px; margin: 10px auto 16px; }
-    .cta p { max-width: 620px; margin: 0 auto; color: var(--body); font-size: 14px; }
-    .cta .buttons { justify-content: center; }
-    footer { padding: 22px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
-    .footer-inner { display: flex; justify-content: space-between; gap: 20px; }
-
-    @media (max-width: 850px) {
-      .hero { padding: 78px 0 70px; }
-      .hero-grid { grid-template-columns: 1fr; gap: 38px; }
-      .grid-3 { grid-template-columns: repeat(2, 1fr); }
-      .links { gap: 14px; font-size: 12px; }
-      .section-head { display: block; }
-    }
-    @media (max-width: 620px) {
-      .container { width: min(var(--max), calc(100% - 32px)); }
-      .nav-inner { min-height: 60px; }
-      .menu-toggle { display: inline-flex; }
-      .links { display: none; position: absolute; top: 60px; left: 0; right: 0; padding: 14px 20px 18px; background: var(--canvas); border-bottom: 1px solid var(--line); flex-direction: column; align-items: flex-start; gap: 13px; }
-      .links.is-open { display: flex; }
-      .hero { padding: 65px 0 58px; }
-      h1 { font-size: clamp(43px, 13vw, 61px); }
-      .lead { font-size: 16px; }
-      section { padding: 64px 0; }
-      .grid-3, .projects, .process, .stats { grid-template-columns: 1fr; }
-      .stat { border-right: 0; border-bottom: 1px solid var(--line); }
-      .stat:last-child { border-bottom: 0; }
-      .job-top { display: block; }
-      .job .date { display: block; margin-top: 5px; }
-      .stack-panel { grid-template-columns: 1fr; gap: 7px; }
-      .footer-inner { flex-direction: column; }
-    }
-  </style>
+@media (max-width:899px),(max-aspect-ratio:1/1){
+  .mail,#sun span{display:none}
+  .end{gap:0}
+  .bar{padding-block:12px;gap:10px}
+  .pill{overflow-x:auto;scrollbar-width:none}
+  .pill a{padding:8px 11px;font-size:13px;flex:none}
+  .stage{padding-top:76px;padding-bottom:84px}
+  .scrim::before{background:linear-gradient(rgba(5,8,34,.6),rgba(5,8,34,0) 34%)}
+  .panel{width:100%;padding:16px 18px}
+  .panel h3{font-size:21px}
+  .panel p{font-size:14px;line-height:1.45;margin-top:7px}
+  .panel dl{gap:7px}.panel dd{font-size:13px;line-height:1.35}
+  .tabs{margin-bottom:4px}
+  textarea{height:78px}
+  .btns{margin-top:12px}
+  .node{width:min(78vw,420px)}
+  .node div{padding:0 0 0 38px;margin-top:-24px}
+  .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flip{grid-column:1/-1;grid-row:auto;min-height:520px}
+  .job{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px}
+  .steps li:nth-child(2n)::before{right:0}
+}
+@media (max-width:560px){
+  .bento{grid-template-columns:minmax(0,1fr)}
+  .creds li{grid-template-columns:minmax(0,1fr)}
+  .hang{grid-template-columns:minmax(0,300px)}
+  .hang a{aspect-ratio:auto;min-height:190px}
+  .hang a:nth-child(n+2)::before{top:-20px;height:34px}
+  .hang svg{width:64px}
+}
+@media (max-height:760px) and (min-width:900px){.big{font-size:clamp(46px,6vw,76px)}.panel{padding:16px 20px}.panel dl{gap:7px}.panel dd{font-size:13px;line-height:1.35}}
+/* no WebGL / CDN blocked: a plain, fully readable page */
+.plain .ch{height:auto}
+.plain .stage{position:relative;height:auto;min-height:70vh;opacity:1!important}
+.plain #gl,.plain #next,.plain .spot,.plain .tabs,.plain #wire{display:none}
+.plain #nodes{position:static;display:grid;gap:18px}
+.plain .node{position:static;transform:none;opacity:1;width:auto}
+.plain .deck>article{grid-area:auto;margin-bottom:28px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <nav>
-    <div class="container nav-inner">
-      <a class="brand" href="#">Waleed<span>.</span></a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-links" aria-label="Open navigation menu">Menu</button>
-      <div class="links" id="site-links">
-        <a href="#about">About</a>
-        <a href="#expertise">Expertise</a>
-        <a href="#projects">Projects</a>
-        <a href="#experience">Experience</a>
-        <a href="#stack">Stack</a>
-        <a href="#contact">Contact</a>
-      </div>
-    </div>
+<script>
+document.documentElement.classList.add('js');
+// Safety net: if the 3D library never arrives, show the readable version.
+window.plain=()=>{document.documentElement.classList.add('plain');const l=document.getElementById('load');l&&l.classList.add('gone')};
+window.plainTimer=setTimeout(()=>window.plain(),15000);
+</script>
+<div id="load" aria-hidden="true">
+  <svg viewBox="0 0 200 200">
+    <defs><radialGradient id="flare"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffe7b0" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf70" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="100" cy="100" r="90" fill="#04061a" stroke="#39406e" stroke-width="1"/>
+    <circle id="ring" cx="100" cy="100" r="90" fill="none" stroke="#fff3d0" stroke-width="2.4" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 100 100)"/>
+    <g id="bead"><circle cx="100" cy="10" r="24" fill="url(#flare)"/></g>
+  </svg>
+  <output id="count">000</output>
+</div>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="logo" href="#intro">WALEED.</a>
+  <nav class="pill" aria-label="Sections">
+    <a href="#path">Path</a><a href="#projects">Projects</a><a href="#toolkit">Toolkit</a><a href="#contact">Contact</a><a href="#about">About</a><a href="#experience">Experience</a>
   </nav>
+  <div class="end"><button id="sun" type="button" aria-label="Switch the study between night and day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/><circle cx="12" cy="12" r="4.200" fill="currentColor"/></svg><span>Day</span></button>
+  <a class="mail" href="mailto:waleed.devai@gmail.com">Email me</a></div>
+</header>
+<button id="next" type="button">Next</button>
 
-  <header class="hero">
-    <div class="container hero-grid">
-      <div>
-        <div class="eyebrow">Senior AI Engineer · LLMs · RAG Systems</div>
-        <h1>Building intelligent systems with <span class="accent">LLMs & RAG.</span></h1>
-        <p class="lead">I build production oriented AI applications across LLM engineering, RAG and agentic workflows. My work spans hybrid search, multimodal AI, NLP and intelligent automation, backed by Python services, data pipelines and practical system integrations.</p>
-        <div class="buttons">
-          <a class="btn primary" href="#projects">Explore selected work</a>
-          <a class="btn" href="mailto:waleed.devai@gmail.com">Contact me</a>
-          <a class="btn" href="https://www.linkedin.com/in/waleedhassankhan/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-        </div>
-      </div>
-      <div class="code-card" aria-label="Technical profile card">
-        <div class="code-top"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span class="filename">engineering_profile.py</span></div>
-        <div class="code-content">
-          <div><span class="key">engineer</span> <span class="punct">= {</span></div>
-          <div>&nbsp;&nbsp;<span class="key">"focus"</span>: <span class="value">"LLM Engineering & RAG"</span>,</div>
-          <div>&nbsp;&nbsp;<span class="key">"llm"</span>: <span class="value">"OpenAI · Qwen · Agentic Workflows"</span>,</div>
-          <div>&nbsp;&nbsp;<span class="key">"multimodal"</span>: <span class="value">"Vision · Video · Audio"</span>,</div>
-          <div>&nbsp;&nbsp;<span class="key">"backend"</span>: <span class="value">"Python · FastAPI · Flask"</span>,</div>
-          <div>&nbsp;&nbsp;<span class="key">"data"</span>: <span class="value">"Pipelines · Retrieval · APIs"</span></div>
-          <div><span class="punct">}</span></div>
-        </div>
-        <div class="code-note">Problem-first engineering · Build, validate, iterate</div>
-      </div>
+<main>
+  <section class="ch" id="intro" data-name="Intro" style="--h:170vh"><div class="stage">
+    <div>
+      <h1>Waleed Hassan Khan,<br>Senior AI Engineer</h1>
+      <p class="line">I build production oriented AI applications across LLM engineering, RAG and agentic workflows, backed by Python services, data pipelines and practical system integrations.</p>
+      <div class="btns"><a class="btn full" href="#projects">See the projects</a><a class="btn" href="https://www.linkedin.com/in/waleedhassankhan/" target="_blank" rel="noreferrer">LinkedIn</a></div>
     </div>
-  </header>
+  </div></section>
 
-  <main>
-    <section id="about">
-      <div class="container">
-        <div class="kicker">01 / About</div>
-        <h2>LLM and retrieval systems built for real use cases.</h2>
-        <p class="about-copy">I’m a Senior AI Engineer focused on LLM powered applications, RAG systems and agentic workflows, with four years of practical AI engineering experience. I have contributed to a live advertising intelligence product, implemented major AI components and collaborated with other engineers on architecture decisions. I have also delivered an end-to-end document intelligence RAG system for an international client, now running in production with active users. My work combines retrieval engineering, multimodal AI, NLP, backend services and external integrations.</p>
-        <div class="stats">
-          <div class="stat"><strong>4 Years</strong><span>Practical AI engineering experience</span></div>
-          <div class="stat"><strong>Multimodal AI</strong><span>Image, video, audio and text workflows</span></div>
-          <div class="stat"><strong>Python Engineering</strong><span>APIs, pipelines, integrations and dashboards</span></div>
-        </div>
-      </div>
-    </section>
+  <section class="ch" id="path" data-name="The path" style="--h:280vh"><div class="stage">
+    <h2 class="big">The path<br>so far</h2>
+    <div id="nodes"><svg id="wire" aria-hidden="true"><path/></svg></div>
+  </div></section>
 
-    <section id="expertise">
-      <div class="container">
-        <div class="kicker">02 / Expertise</div>
-        <h2>What I work on.</h2>
-        <p class="section-intro">My primary focus is designing reliable LLM applications and retrieval systems, supported by strong applied AI and backend engineering.</p>
-        <div class="grid-3" style="margin-top:30px">
-          <article class="skill"><span class="index">01 — CORE SPECIALIZATION</span><h3>LLM Application Engineering</h3><p>LLM integration, prompt design, structured outputs, contextual generation, information extraction and conversational application workflows.</p></article>
-          <article class="skill"><span class="index">02 — CORE SPECIALIZATION</span><h3>RAG & Retrieval Architecture</h3><p>Document ingestion, chunking, embeddings, vector indexing, FAISS, BM25, hybrid retrieval, Reciprocal Rank Fusion, reranking and retrieval evaluation.</p></article>
-          <article class="skill"><span class="index">03 — AGENTIC AI</span><h3>Agentic Workflows & Tool Use</h3><p>LLM-powered workflows, tool calling, orchestration patterns and integrations that connect models with APIs, databases and application services.</p></article>
-          <article class="skill"><span class="index">04 — MULTIMODAL</span><h3>Computer Vision & Media AI</h3><p>Image and video understanding, CLIP-based similarity, speech transcription, multimodal content analysis and extraction.</p></article>
-          <article class="skill"><span class="index">05 — LANGUAGE</span><h3>NLP & Conversational AI</h3><p>Chatbots, text classification, severity identification, knowledge-based responses and API-connected conversational workflows.</p></article>
-          <article class="skill"><span class="index">06 — ENGINEERING</span><h3>Backend & AI Applications</h3><p>Python, FastAPI, Flask, REST APIs, Streamlit, data processing, external integrations and application workflows.</p></article>
-          <article class="skill"><span class="index">07 — AUTOMATION</span><h3>Data & Cloud Workflows</h3><p>Web data collection, SerpAPI, Apify, CSV processing, Google Drive, AWS S3 and automated data pipelines.</p></article>
-        </div>
-      </div>
-    </section>
+  <section class="ch" id="descent" data-name="Descent" style="--h:190vh"><div class="stage">
+    <h2 class="big">Down to<br>Islamabad</h2>
+    <p class="line">From orbit to the desk. Four years of practical AI engineering, built for real use cases.</p>
+  </div></section>
 
-    <section id="projects">
-      <div class="container">
-        <div class="kicker">03 / Selected work</div>
-        <h2>LLM and RAG systems in client and product environments.</h2>
-        <p class="section-intro">Selected projects and areas of work. Descriptions focus on the systems and technical contributions.</p>
-        <div class="projects" style="margin-top:30px">
-          <article class="project">
-            <div class="project-banner"><span class="project-number">PROJECT 01 / AD INTELLIGENCE</span><h3>Multimodal Advertising Intelligence</h3></div>
-            <div class="project-body">
-              <p>Contributed to a live advertising intelligence platform by implementing major AI components and collaborating with other engineers on architecture decisions. Built components for an ad-discovery workflow that let users provide an existing creative or a text prompt to find conceptually related advertisements. Combined semantic/vector retrieval and keyword search with LLM-powered analysis, alongside multimodal processing of image, video, audio and text ad content.</p>
-              <div class="tags"><span class="tag">GPT-4o</span><span class="tag">GPT-4o mini</span><span class="tag">CLIP</span><span class="tag">Whisper</span><span class="tag">Vector Search</span><span class="tag">BM25</span><span class="tag">Hybrid Retrieval</span><span class="tag">Apify</span><span class="tag">SerpAPI</span><span class="tag">AWS S3</span></div>
-            </div>
-          </article>
+  <section class="ch" id="study" data-name="The study" style="--h:230vh"><div class="stage">
+    <span></span>
+    <button class="spot" data-go="projects" data-at="0.09,1.13,0.1">Projects</button>
+    <button class="spot" data-go="toolkit" data-at="0.96,0.9,0.16">Toolkit</button>
+    <button class="spot" data-go="contact" data-at="-0.6,1.26,0">Contact</button>
+    <button class="spot" data-go="about" data-at="2.7,1.7,0.9">About</button>
+    <p class="line">Pick something up, or keep scrolling.</p>
+  </div></section>
 
-          <article class="project">
-            <div class="project-banner"><span class="project-number">PROJECT 02 / NORTHSTAR SYSTEMS</span><h3>Document Intelligence — RAG System</h3></div>
-            <div class="project-body">
-              <p>Built and delivered an end-to-end document intelligence RAG system for Northstar Systems, an international client. The system is deployed in production and has active users. Its pipeline covers document ingestion, parsing, chunking, embeddings, FAISS-based vector retrieval, BM25 keyword search, hybrid result fusion, reranking and LLM-generated responses grounded in retrieved context. It also includes metadata handling and retrieval evaluation to assess search quality.</p>
-              <div class="tags"><span class="tag">Production · Active Users</span><span class="tag">Python</span><span class="tag">Ollama</span><span class="tag">Qwen 8B</span><span class="tag">Nomic Embeddings</span><span class="tag">FAISS</span><span class="tag">BM25</span><span class="tag">Hybrid Search</span><span class="tag">RRF</span><span class="tag">Reranking</span></div>
-            </div>
-          </article>
+  <section class="ch" id="projects" data-name="Projects" style="--h:620vh"><div class="stage scrim">
+    <h2 class="big">Projects</h2>
+    <div class="panel"><div class="tabs" id="tabs"></div><div class="deck" id="deck">
+      <article data-t="Ad intelligence"><h3>Multimodal advertising intelligence</h3>
+        <p>Major AI components for a live advertising intelligence platform, with architecture decisions made alongside other engineers. Users bring an existing creative or a text prompt and find conceptually related ads. Combines semantic/vector retrieval and keyword search with LLM-powered analysis, and multimodal processing of image, video, audio and text.</p>
+        <div class="tags"><span>GPT-4o</span><span>GPT-4o mini</span><span>CLIP</span><span>Whisper</span><span>Vector search</span><span>BM25</span><span>Hybrid retrieval</span><span>Apify</span><span>SerpAPI</span><span>AWS S3</span></div></article>
+      <article data-t="Document RAG"><h3>Document intelligence RAG system</h3>
+        <p>Built and delivered end to end for Northstar Systems, an international client. In production with active users. Covers ingestion, parsing, chunking, embeddings, FAISS vector retrieval, BM25 keyword search, hybrid result fusion, reranking and LLM responses grounded in retrieved context, plus metadata handling and retrieval evaluation.</p>
+        <div class="tags"><span>In production</span><span>Python</span><span>Ollama</span><span>Qwen 8B</span><span>Nomic Embeddings</span><span>FAISS</span><span>BM25</span><span>RRF</span><span>Reranking</span></div></article>
+      <article data-t="Financial data"><h3>Financial intelligence platform</h3>
+        <p>A working end-to-end application focused on crypto market structure, market intelligence and analytical workflows. Brings together market data processing, backend services, database-backed components and structured analysis.</p>
+        <div class="tags"><span>Python</span><span>FastAPI</span><span>PostgreSQL</span><span>TimescaleDB</span><span>Redis</span><span>Qdrant</span></div>
+        <p class="note">Working application, not a publicly deployed service.</p></article>
+      <article data-t="Fashion LoRA"><h3>Fashion image generation with LoRA</h3>
+        <p>Prepared a fashion-focused image dataset and worked on a LoRA training workflow for adapting an image-generation model to clothing and fashion imagery. The dataset included approximately 5,058 curated image and grid samples.</p>
+        <div class="tags"><span>LoRA</span><span>PyTorch</span><span>Dataset preparation</span><span>Image curation</span><span>Captioning workflow</span></div></article>
+      <article data-t="Chatbots"><h3>Chatbots and emergency alert workflows</h3>
+        <p>Conversational AI built with NLP, Botpress and external APIs: knowledge-based customer-service chatbot workflows, and real-time emergency alert APIs integrated with NLP-based severity classification.</p>
+        <div class="tags"><span>NLP</span><span>Botpress</span><span>Chatbots</span><span>REST APIs</span><span>Classification</span></div></article>
+    </div></div>
+  </div></section>
 
-          <article class="project">
-            <div class="project-banner"><span class="project-number">PROJECT 03 / FINANCIAL DATA</span><h3>Financial Intelligence Platform</h3></div>
-            <div class="project-body">
-              <p>Built a working end-to-end financial intelligence application focused on crypto market structure, market intelligence and analytical workflows. The application brings together market data processing, backend services, database-backed components and structured analysis.</p>
-              <div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">PostgreSQL</span><span class="tag">TimescaleDB</span><span class="tag">Redis</span><span class="tag">Qdrant</span></div>
-              <p class="project-note">Working end-to-end application · Not represented here as a publicly deployed service.</p>
-            </div>
-          </article>
+  <section class="ch" id="toolkit" data-name="Toolkit" style="--h:230vh"><div class="stage scrim">
+    <h2 class="big">Toolkit</h2>
+    <div class="panel"><dl>
+      <div><dt>LLMs and agentic AI</dt><dd>OpenAI API, GPT-4o, GPT-4o mini, open-source LLMs, Qwen via Ollama, prompt engineering, structured outputs, tool calling, LangChain, LangGraph, LlamaIndex</dd></div>
+      <div><dt>RAG and retrieval</dt><dd>Document processing, chunking, embeddings, semantic search, FAISS, ChromaDB, pgvector, BM25, hybrid retrieval, Reciprocal Rank Fusion, cross-encoder reranking, metadata handling, retrieval evaluation</dd></div>
+      <div><dt>Machine learning and multimodal</dt><dd>PyTorch, TensorFlow, scikit-learn, NLP, computer vision, CLIP, Whisper, image/video analysis, speech-to-text, classification</dd></div>
+      <div><dt>Languages and backend</dt><dd>Python, JavaScript, SQL, FastAPI, Flask, REST APIs, Streamlit</dd></div>
+      <div><dt>Databases and infrastructure</dt><dd>PostgreSQL, MongoDB, Redis, Docker, AWS S3, EC2, Lambda</dd></div>
+      <div><dt>Data and integrations</dt><dd>SerpAPI, Apify, Google Drive, CSV processing, external APIs, automated data pipelines</dd></div>
+    </dl></div>
+  </div></section>
 
-          <article class="project">
-            <div class="project-banner"><span class="project-number">PROJECT 04 / GENERATIVE MEDIA</span><h3>Fashion Image Generation — LoRA</h3></div>
-            <div class="project-body">
-              <p>Prepared a fashion-focused image dataset and worked on a LoRA training workflow for adapting an image-generation model to clothing and fashion imagery.</p>
-              <div class="tags"><span class="tag">LoRA</span><span class="tag">Dataset Preparation</span><span class="tag">Image Curation</span><span class="tag">Captioning Workflow</span><span class="tag">PyTorch</span></div>
-              <p class="project-note">Dataset preparation included approximately 5,058 curated image and grid samples.</p>
-            </div>
-          </article>
+  <section class="ch" id="contact" data-name="Contact" style="--h:210vh"><div class="stage scrim">
+    <h2 class="big">Contact</h2>
+    <form class="panel" id="letter">
+      <label for="msg">Have an AI problem worth solving? The typewriter types what you type.</label>
+      <textarea id="msg" maxlength="420" placeholder="We have a pile of documents and…"></textarea>
+      <div class="btns"><button class="btn full" type="submit">Open in email</button><a class="btn" href="mailto:waleed.devai@gmail.com">waleed.devai@gmail.com</a></div>
+    </form>
+  </div></section>
 
-          <article class="project">
-            <div class="project-banner"><span class="project-number">PROJECT 05 / CONVERSATIONAL AI</span><h3>Chatbots & Emergency Alert Workflows</h3></div>
-            <div class="project-body">
-              <p>Developed conversational AI functionality using NLP, Botpress and external APIs. Built knowledge-based customer-service chatbot workflows and integrated real-time emergency alert APIs with NLP-based severity classification.</p>
-              <div class="tags"><span class="tag">NLP</span><span class="tag">Botpress</span><span class="tag">Chatbots</span><span class="tag">REST APIs</span><span class="tag">Classification</span></div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="experience">
-      <div class="container">
-        <div class="kicker">04 / Experience</div>
-        <h2>Professional experience.</h2>
-        <div class="timeline" style="margin-top:30px">
-          <article class="job">
-            <div class="job-top"><h3>Independent AI Engineer · Freelance / Client Projects</h3><span class="date">2022 – Present</span></div>
-            <div class="role">Independent AI Engineer</div>
-            <p>Delivered AI-focused client and personal projects involving LLM applications, RAG and hybrid retrieval, agentic workflows, multimodal processing, automation, backend development and data-driven applications. This freelance work has run alongside the employment roles listed below.</p>
-          </article>
-          <article class="job">
-            <div class="job-top"><h3>Adology AI</h3><span class="date">Jul 2024 – Sep 2025</span></div>
-            <div class="role">AI & Automation Engineer</div>
-            <p>Implemented major AI components for a live advertising intelligence product and contributed to architecture decisions in collaboration with other engineers. Developed components of ad-discovery workflows using semantic/vector retrieval and keyword search, enabling users to search for related ads through uploaded creatives or natural-language prompts. Integrated data from SerpAPI, Apify, Google Drive, AWS S3, CSV files and external APIs. Implemented multimodal analysis workflows using GPT-4o, GPT-4o mini, CLIP and Whisper; contributed to prompt-driven extraction, classification and product-taxonomy mapping; and worked on Flask services, chatbot functionality and Streamlit dashboards.</p>
-          </article>
-          <article class="job">
-            <div class="job-top"><h3>Total Recall</h3><span class="date">Sep 2023 – Jun 2024</span></div>
-            <div class="role">AI Engineer</div>
-            <p>Developed conversational AI functionality using NLP, chatbot technologies and external APIs. Built Botpress customer-service chatbot workflows supported by domain-specific information, and integrated real-time emergency alert APIs with NLP-based alert severity classification.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="stack">
-      <div class="container">
-        <div class="kicker">05 / Technical toolkit</div>
-        <h2>Core engineering toolkit.</h2>
-        <div style="margin-top:28px">
-          <div class="stack-panel"><h3>Languages & Backend</h3><p>Python, JavaScript, SQL, FastAPI, Flask, REST APIs, Streamlit</p></div>
-          <div class="stack-panel"><h3>LLMs & Agentic AI</h3><p>OpenAI API, GPT-4o, GPT-4o mini, open-source LLMs, Qwen via Ollama, prompt engineering, structured outputs, tool calling, LangChain, LangGraph, LlamaIndex</p></div>
-          <div class="stack-panel"><h3>RAG & Retrieval</h3><p>Document processing, chunking, embeddings, semantic search, FAISS, ChromaDB, pgvector, BM25, hybrid retrieval, Reciprocal Rank Fusion, cross-encoder reranking, metadata handling and retrieval evaluation</p></div>
-          <div class="stack-panel"><h3>Machine Learning & Multimodal</h3><p>PyTorch, TensorFlow, scikit-learn, NLP, computer vision, CLIP, Whisper, image/video analysis, speech-to-text and classification</p></div>
-          <div class="stack-panel"><h3>Databases & Infrastructure</h3><p>PostgreSQL, MongoDB, Redis, Docker, AWS S3, EC2 and Lambda</p></div>
-          <div class="stack-panel"><h3>Data & Integrations</h3><p>SerpAPI, Apify, Google Drive, CSV processing, external APIs and automated data pipelines</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="container">
-        <div class="kicker">06 / Working approach</div>
-        <h2>From problem to working system.</h2>
-        <div class="process" style="margin-top:28px">
-          <div class="step"><b>01</b><h3>Understand</h3><p>Clarify the use case, users, data sources, constraints and success criteria.</p></div>
-          <div class="step"><b>02</b><h3>Design</h3><p>Choose the right models, retrieval strategy, integrations and system architecture.</p></div>
-          <div class="step"><b>03</b><h3>Build</h3><p>Develop ingestion pipelines, model workflows, APIs and application interfaces.</p></div>
-          <div class="step"><b>04</b><h3>Evaluate</h3><p>Check output quality, retrieval relevance, edge cases and system reliability.</p></div>
-          <div class="step"><b>05</b><h3>Integrate</h3><p>Connect the AI components with business data, external services and user workflows.</p></div>
-          <div class="step"><b>06</b><h3>Improve</h3><p>Refine prompts, retrieval, processing and performance based on observed results.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="credentials">
-      <div class="container">
-        <div class="kicker">07 / Credentials</div>
-        <h2>Education & certifications.</h2>
-        <div class="grid-3" style="margin-top:28px">
-          <article class="skill"><span class="index">EDUCATION</span><h3>BS Artificial Intelligence</h3><p>Air University · Sep 2020 – Jun 2024</p></article>
-          <article class="skill"><span class="index">AWS</span><h3>AWS Certified Machine Learning Engineer – Associate</h3><p>Amazon Web Services</p></article>
-          <article class="skill"><span class="index">NVIDIA</span><h3>Building RAG Agents with LLMs</h3><p>NVIDIA</p></article>
-          <article class="skill"><span class="index">DEEPLEARNING.AI</span><h3>Neural Networks and Deep Learning</h3><p>DeepLearning.AI</p></article>
-          <article class="skill"><span class="index">IMPERIAL COLLEGE LONDON</span><h3>Mathematics for Machine Learning</h3><p>Imperial College London</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section id="contact" class="cta">
-      <div class="container">
-        <div class="kicker">08 / Contact</div>
-        <h2>Have an AI problem worth solving?</h2>
-        <p>I’m focused on engineering LLM-powered products, RAG architectures and intelligent information systems, alongside multimodal AI and Python-based backend applications.</p>
-        <div class="buttons">
-          <a class="btn primary" href="mailto:waleed.devai@gmail.com">Email me</a>
-          <a class="btn" href="https://www.linkedin.com/in/waleedhassankhan/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-          <a class="btn" href="https://github.com/Waleed-FIRA" target="_blank" rel="noreferrer">GitHub ↗</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container footer-inner">
-      <span>© 2026 Waleed Hassan Khan · Senior AI Engineer</span>
-      <span>Built around practical AI engineering.</span>
+  <section class="ch" id="about" data-name="About" style="--h:260vh"><div class="stage scrim">
+    <h2 class="big">About</h2>
+    <div class="panel">
+      <p style="margin:0">I’m a Senior AI Engineer focused on LLM powered applications, RAG systems and agentic workflows. I have contributed to a live advertising intelligence product, implemented major AI components and collaborated with other engineers on architecture decisions. I have also delivered an end-to-end document intelligence RAG system for an international client, now running in production with active users.</p>
+      <div class="facts"><div><b>4 years</b><span>practical AI engineering</span></div><div><b>Multimodal</b><span>image, video, audio, text</span></div><div><b>Python</b><span>APIs, pipelines, dashboards</span></div></div>
     </div>
-  </footer>
-  <script>
-    (() => {
-      const toggle = document.querySelector(".menu-toggle");
-      const links = document.querySelector("#site-links");
-      if (!toggle || !links) return;
-      toggle.addEventListener("click", () => {
-        const isOpen = toggle.getAttribute("aria-expanded") === "true";
-        toggle.setAttribute("aria-expanded", String(!isOpen));
-        toggle.setAttribute("aria-label", isOpen ? "Open navigation menu" : "Close navigation menu");
-        links.classList.toggle("is-open", !isOpen);
-      });
-      links.querySelectorAll("a").forEach((link) => {
-        link.addEventListener("click", () => {
-          toggle.setAttribute("aria-expanded", "false");
-          toggle.setAttribute("aria-label", "Open navigation menu");
-          links.classList.remove("is-open");
-        });
-      });
-    })();
-  </script>
+  </div></section>
+
+  <section class="flat" id="skills"><div class="in">
+    <h2>One specialty, six trades around it</h2>
+    <div class="bento" id="bento">
+      <button class="flip" type="button" aria-pressed="false" aria-label="Flip the card: RAG and retrieval architecture"><span>
+        <span class="face front"><svg id="rosette" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><strong>Master of<br>retrieval.</strong><em>Turn the card</em></span>
+        <span class="face back"><strong>RAG and retrieval architecture</strong><span class="pipe"><span>Document ingestion</span><span>Chunking</span><span>Embeddings</span><span>Vector indexing with FAISS</span><span>BM25 and hybrid retrieval</span><span>Reciprocal Rank Fusion</span><span>Reranking</span><span>Retrieval evaluation</span></span></span>
+      </span></button>
+    </div>
+  </div></section>
+
+  <section class="flat" id="experience"><div class="in">
+    <h2>Experience</h2>
+    <article class="job"><div><h3>Freelance and client projects</h3><small>Independent AI Engineer</small><time>2022 to present</time></div><p>Delivered AI-focused client and personal projects involving LLM applications, RAG and hybrid retrieval, agentic workflows, multimodal processing, automation, backend development and data-driven applications. This freelance work has run alongside the employment roles listed below.</p></article>
+    <article class="job"><div><h3>Adology AI</h3><small>AI & Automation Engineer</small><time>Jul 2024 to Sep 2025</time></div><p>Implemented major AI components for a live advertising intelligence product and contributed to architecture decisions in collaboration with other engineers. Developed components of ad-discovery workflows using semantic/vector retrieval and keyword search, enabling users to search for related ads through uploaded creatives or natural-language prompts. Integrated data from SerpAPI, Apify, Google Drive, AWS S3, CSV files and external APIs. Implemented multimodal analysis workflows using GPT-4o, GPT-4o mini, CLIP and Whisper; contributed to prompt-driven extraction, classification and product-taxonomy mapping; and worked on Flask services, chatbot functionality and Streamlit dashboards.</p></article>
+    <article class="job"><div><h3>Total Recall</h3><small>AI Engineer</small><time>Sep 2023 to Jun 2024</time></div><p>Developed conversational AI functionality using NLP, chatbot technologies and external APIs. Built Botpress customer-service chatbot workflows supported by domain-specific information, and integrated real-time emergency alert APIs with NLP-based alert severity classification.</p></article>
+  </div></section>
+
+  <section class="flat" id="approach"><div class="in">
+    <h2>From problem to working system</h2>
+    <ol class="steps">
+      <li><h3>Understand</h3><p>Clarify the use case, users, data sources, constraints and success criteria.</p></li>
+      <li><h3>Design</h3><p>Choose the right models, retrieval strategy, integrations and system architecture.</p></li>
+      <li><h3>Build</h3><p>Develop ingestion pipelines, model workflows, APIs and application interfaces.</p></li>
+      <li><h3>Evaluate</h3><p>Check output quality, retrieval relevance, edge cases and system reliability.</p></li>
+      <li><h3>Integrate</h3><p>Connect the AI components with business data, external services and user workflows.</p></li>
+      <li><h3>Improve</h3><p>Refine prompts, retrieval, processing and performance based on observed results.</p></li>
+    </ol>
+  </div></section>
+
+  <section class="flat" id="credentials"><div class="in">
+    <h2>Education and certifications</h2>
+    <ul class="creds">
+      <li><b>BS Artificial Intelligence</b><span>Air University, Sep 2020 to Jun 2024</span></li>
+      <li><b>AWS Certified Machine Learning Engineer – Associate</b><span>Amazon Web Services</span></li>
+      <li><b>Building RAG Agents with LLMs</b><span>NVIDIA</span></li>
+      <li><b>Neural Networks and Deep Learning</b><span>DeepLearning.AI</span></li>
+      <li><b>Mathematics for Machine Learning</b><span>Imperial College London</span></li>
+    </ul>
+  </div></section>
+
+  <section class="flat" id="close"><div class="in">
+    <h2>Stay close</h2>
+    <p>I’m focused on engineering LLM-powered products, RAG architectures and intelligent information systems, alongside multimodal AI and Python-based backend applications.</p>
+    <div class="hang">
+      <a style="background:#0a5fc2" href="https://www.linkedin.com/in/waleedhassankhan/" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M2 8.5h4.2V22H2zM4.1 2a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zM9 8.5h4v1.9c.6-1.1 2-2.2 4.1-2.2 4.300 0 5 2.800 5 6.500V22h-4.200v-6.500c0-1.600 0-3.500-2.100-3.500s-2.500 1.700-2.500 3.400V22H9z"/></svg><b>LinkedIn<span>waleedhassankhan</span></b></a>
+      <a style="background:var(--red)" href="mailto:waleed.devai@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 6l10 8L22 6"/></svg><b>Email<span>waleed.devai@gmail.com</span></b></a>
+      <a style="background:var(--ink)" href="https://github.com/Waleed-FIRA" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l-6 7 6 7M16 5l6 7-6 7"/></svg><b>GitHub<span>Waleed-FIRA</span></b></a>
+    </div>
+  </div></section>
+</main>
+<footer><span>© 2026 Waleed Hassan Khan, Senior AI Engineer</span><span>LLMs, RAG and applied AI</span></footer>
+
+<script>
+{ // ---------- page content and controls that do not need 3D ----------
+const $=s=>document.querySelector(s);
+const PATH=[
+  ['2020','Foundations','BS Artificial Intelligence, Air University',.09,.66,.05,.27],
+  ['2022','Freelance','Independent AI projects for clients',.30,.45,.09,.41],
+  ['2023','Chatbots','Total Recall: NLP, Botpress and alert APIs',.49,.53,.05,.55],
+  ['2024','Multimodal','Adology AI: ad discovery across image, video, audio and text',.67,.41,.09,.69],
+  ['Today','Production RAG','Document intelligence with active users',.84,.24,.05,.83]];
+$('#nodes').insertAdjacentHTML('beforeend',PATH.map(n=>`<div class="node"><div><b>${n[1]}</b><span>${n[0]}</span><span>${n[2]}</span></div></div>`).join(''));
+const nodeEls=[...document.querySelectorAll('.node')],wire=$('#wire path');
+let wireLen=0;
+window.layPath=narrow=>{
+  const b=$('#nodes').getBoundingClientRect(),pts=PATH.map(n=>narrow?[n[5]*b.width,n[6]*b.height]:[n[3]*b.width,n[4]*b.height]);
+  pts.forEach((p,i)=>{nodeEls[i].style.left=p[0]+'px';nodeEls[i].style.top=p[1]+'px'});
+  wire.setAttribute('d','M'+pts.map(p=>p.join(' ')).join('L'));
+  wireLen=wire.getTotalLength();wire.style.strokeDasharray=wireLen;
+};
+window.drawPath=t=>{wire.style.strokeDashoffset=wireLen*(1-t);nodeEls.forEach((e,i)=>e.classList.toggle('lit',t>=i/(PATH.length-1)-.04))};
+
+const arts=[...document.querySelectorAll('#deck article')];
+$('#tabs').innerHTML=arts.map(a=>`<button type="button" aria-label="${a.dataset.t}" title="${a.dataset.t}"></button>`).join('');
+const tabs=[...document.querySelectorAll('#tabs button')];
+window.setProject=i=>{arts.forEach((a,k)=>a.classList.toggle('on',k===i));tabs.forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-current',k===i)})};
+setProject(0);
+tabs.forEach((b,i)=>b.onclick=()=>{const s=$('#projects'),r=s.offsetHeight-innerHeight;scrollTo({top:s.offsetTop+r*(i+.5)/arts.length})});
+document.querySelectorAll('.spot').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.go).scrollIntoView());
+
+const TILES=[
+  ['LLM application engineering','LLM integration, prompt design, structured outputs, contextual generation, information extraction and conversational workflows.','#ff8a2b','#10142e','<circle cx="112" cy="38" r="58" fill="#ffd257"/><circle cx="112" cy="38" r="30" fill="#fff3c9"/>'],
+  ['Agentic workflows and tool use','Tool calling, orchestration patterns and integrations that connect models with APIs, databases and application services.','#1f3fc4','#fff','<path d="M30 30L82 62 128 22M82 62L120 104" stroke="#fff" stroke-width="3"/><circle cx="30" cy="30" r="11" fill="#ffb52e"/><circle cx="82" cy="62" r="17" fill="#fff"/><circle cx="128" cy="22" r="11" fill="#ff8a2b"/><circle cx="120" cy="104" r="11" fill="#ffb52e"/>'],
+  ['Computer vision and media AI','Image and video understanding, CLIP-based similarity, speech transcription, multimodal content analysis and extraction.','#d92f26','#fff','<path d="M14 56Q80-14 146 56 80 126 14 56z" fill="#fff"/><circle cx="80" cy="56" r="28" fill="#10142e"/><circle cx="90" cy="46" r="8" fill="#fff"/>'],
+  ['NLP and conversational AI','Chatbots, text classification, severity identification, knowledge-based responses and API-connected conversations.','#fffdf8','#10142e','<path d="M36 18h96v50H72L52 86V68H36z" fill="#1f3fc4"/><path d="M84 78h48v28h-10v12l-14-12H84z" fill="#ffb52e"/>'],
+  ['Backend and AI applications','Python, FastAPI, Flask, REST APIs, Streamlit, data processing, external integrations and application workflows.','#ffb52e','#10142e','<path d="M50 22h84v22H50z" fill="#10142e"/><path d="M50 50h84v22H50z" fill="#d92f26"/><path d="M50 78h84v22H50z" fill="#10142e"/><circle cx="62" cy="33" r="4" fill="#ffb52e"/><circle cx="62" cy="61" r="4" fill="#fff"/><circle cx="62" cy="89" r="4" fill="#ffb52e"/>'],
+  ['Data and cloud workflows','Web data collection, SerpAPI, Apify, CSV processing, Google Drive, AWS S3 and automated data pipelines.','#10142e','#fff','<path d="M44 78a22 22 0 0 1 4-43 32 32 0 0 1 60-4 24 24 0 0 1 8 47z" fill="#dcebfa"/><path d="M62 88v22M82 88v22M102 88v22" stroke="#ffb52e" stroke-width="5" stroke-linecap="round"/>']];
+$('#bento').insertAdjacentHTML('beforeend',TILES.map(t=>`<article class="tile" style="background:${t[2]};color:${t[3]}"><svg viewBox="0 0 150 120" fill="none" aria-hidden="true">${t[4]}</svg><h3>${t[0]}</h3><p>${t[1]}</p></article>`).join(''));
+{ // card back ornament
+  let s='';
+  for(let y=0;y<31;y++)for(let x=0;x<21;x++)s+=`<circle cx="${x*20+(y%2)*10}" cy="${y*20}" r="1.500" fill="#8c7a4e"/>`;
+  s+='<circle cx="200" cy="300" r="158" fill="#0b1030"/>';
+  for(let i=0;i<24;i++)s+=`<ellipse cx="200" cy="300" rx="152" ry="96" fill="none" stroke="#d9bd7c" stroke-width=".800" transform="rotate(${i*7.5} 200 300)"/>`;
+  s+='<circle cx="200" cy="300" r="93" fill="#0b1030" stroke="#d9bd7c" stroke-width="2"/><rect x="14" y="14" width="372" height="572" rx="16" fill="none" stroke="#d9bd7c" stroke-width="2"/>';
+  $('#rosette').innerHTML=s;
+}
+const flip=$('.flip');flip.onclick=()=>flip.setAttribute('aria-pressed',flip.getAttribute('aria-pressed')!=='true');
+$('#letter').onsubmit=e=>{e.preventDefault();location.href='mailto:waleed.devai@gmail.com?subject='+encodeURIComponent('Hello from your portfolio')+'&body='+encodeURIComponent('Dear Waleed,\n\n'+$('#msg').value)};
+
+// which chapter are we in: nav state, bar colour, next button
+const chs=[...document.querySelectorAll('main>section')],links=[...document.querySelectorAll('.pill a')],bar=$('.bar'),next=$('#next');
+let nextEl=null;
+window.syncNav=()=>{
+  const y=scrollY+innerHeight*.5,i=Math.max(0,chs.findLastIndex(s=>s.offsetTop<=y)),id=chs[i].id;
+  links.forEach(a=>{const on=a.hash==='#'+id;if(on&&!a.classList.contains('on')){const p=a.parentNode;p.scrollTo({left:a.offsetLeft-p.clientWidth/2+a.offsetWidth/2-p.offsetLeft})}a.classList.toggle('on',on)});
+  const top=chs.findLast(s=>s.offsetTop<=scrollY+30)||chs[0];
+  bar.classList.toggle('light',top.classList.contains('flat')&&top.id!=='experience');
+  nextEl=chs[i+1];
+  const cine=chs[i].classList.contains('ch');
+  next.classList.toggle('off',!cine);
+  if(cine&&nextEl)next.textContent='Next: '+(nextEl.dataset.name||'Skills');
+};
+next.onclick=()=>nextEl&&nextEl.scrollIntoView();
+addEventListener('scroll',syncNav,{passive:true});addEventListener('resize',syncNav);syncNav();
+}
+</script>
+
+<script type="module" src="assets/scene.js" onerror="plain()"></script>
 </body>
 </html>
