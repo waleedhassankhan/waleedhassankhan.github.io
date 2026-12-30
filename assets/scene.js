@@ -163,10 +163,13 @@ const SCREENS=[
       g.closePath();g.fill();g.restore()}},
   g=>{rr(g,0,0,SW,SH,0,'#ff8a2b');rr(g,70,60,700,110,36,'#fff');txt(g,'Hi, my order has not arrived.',112,130,38,'#10142e',500);rr(g,430,200,780,170,36,'#10142e');txt(g,'I can check that for you.',474,272,38,'#fff',500);txt(g,'What is the order number?',474,326,38,'#fff',500);
     rr(g,70,430,1140,310,30,'#fffdf8');txt(g,'Incoming alerts',114,498,38,'#10142e');[['Severe','#d92f26','Flood warning, river rising',1060],['Moderate','#ffb52e','High winds expected',760],['Minor','#4f79d8','Road closure notice',520]].forEach((r,i)=>{rr(g,114,528+i*66,190,50,25,r[1]);txt(g,r[0],209,563+i*66,28,i===1?'#10142e':'#fff',700,'center');txt(g,r[2],336,564+i*66,31,'#10142e',500)})}];
-const SW=1280,SH=800,screenT=canvasTex(SW,SH);let proj=-1,wipe=1;
-const shotA=document.createElement('canvas'),shotB=document.createElement('canvas');shotA.width=shotB.width=SW;shotA.height=shotB.height=SH;
-function showProject(i){if(i===proj)return;shotA.getContext('2d').drawImage(screenT.image,0,0);SCREENS[i](shotB.getContext('2d'));proj=i;wipe=0;setProject(i)}
-function stepWipe(dt){if(wipe>=1)return;wipe=calm?1:Math.min(1,wipe+dt*1.9);const e=1-Math.pow(1-wipe,3),g=screenT.g;g.drawImage(shotA,-e*SW*.3,0);g.drawImage(shotB,(1-e)*SW,0);screenT.needsUpdate=true}
+const SW=1280,SH=800;let proj=-1,wipe=1;
+// every project screen is uploaded once; the slide between two of them happens in the shader
+const shots=SCREENS.map(d=>canvasTex(SW,SH,g=>d(g))),scU={a:{value:shots[0]},b:{value:shots[0]},e:{value:1},k:{value:1}};
+const screenM=new T.ShaderMaterial({uniforms:scU,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec2 v;uniform sampler2D a,b;uniform float e,k;void main(){vec3 A=texture2D(a,vec2(v.x+e*.3,v.y)).rgb,B=texture2D(b,vec2(v.x-1.+e,v.y)).rgb;gl_FragColor=vec4((v.x>1.-e?B:A)*k,1.);}'});
+function showProject(i){if(i===proj)return;scU.a.value=shots[Math.max(proj,0)];scU.b.value=shots[i];proj=i;wipe=0;setProject(i)}
+function stepWipe(dt){if(wipe<1)wipe=calm?1:Math.min(1,wipe+dt*1.9);scU.e.value=1-Math.pow(1-wipe,3)}
 const paperT=canvasTex(840,1020);let kick=0;const keys=[];
 function typePaper(){
   const g=paperT.g,v=$('#msg').value;g.fillStyle='#f6efdd';g.fillRect(0,0,840,1020);g.fillStyle='#23253a';g.font='600 43px "Courier New",monospace';g.textAlign='left';
@@ -191,7 +194,7 @@ function furnish(scene,L){
     const m=o.material,n=m.name;o.castShadow=o.receiveShadow=false;
     if(n==='glass'){o.material=patch(new T.MeshStandardMaterial({color:'#9fb4d8',roughness:.04,metalness:1,transparent:true,opacity:.16,depthWrite:false}),null);o.renderOrder=3;return}
     if(m.transmission>0){o.material=patch(new T.MeshStandardMaterial({color:'#aab8d4',roughness:.05,metalness:1,transparent:true,opacity:.1,depthWrite:false}),null);return}
-    if(n==='SCREEN'){o.material=new T.MeshBasicMaterial({map:screenT});N.screen=o.material;return}
+    if(n==='SCREEN'){o.material=screenM;return}
     if(!cache[g+n]){const c=cache[g+n]=m.clone();
       const mir=g==='desk'&&/walnut|leather/.test(n)&&n!=='darkwalnut'||n==='floor';
       if(n==='PAPER'){c.map=paperT;c.color.set('#fff');paperM=c}if(n==='PAGE'){c.map=pageT();c.color.set('#fff')}
@@ -242,7 +245,7 @@ cam.layers.enable(1);
 
 // ================= FRAME TARGETS, MIRROR, BLOOM, GRADE =================
 const HF={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter};
-const rtA=new T.WebGLRenderTarget(4,4,{...HF,samples:4}),rtB=new T.WebGLRenderTarget(4,4,HF),rtC=new T.WebGLRenderTarget(4,4,HF),rtR=new T.WebGLRenderTarget(1024,1024,{...HF,minFilter:T.LinearMipmapLinearFilter,generateMipmaps:true});
+const rtA=new T.WebGLRenderTarget(4,4,{...HF,samples:2}),rtB=new T.WebGLRenderTarget(4,4,HF),rtC=new T.WebGLRenderTarget(4,4,HF),rtR=new T.WebGLRenderTarget(1024,1024,{...HF,minFilter:T.LinearMipmapLinearFilter,generateMipmaps:true});
 const bloom=new UnrealBloomPass(new T.Vector2(4,4),.4,.7,1);bloom.renderToScreen=false;
 const copyM=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{s:{value:null}},vertexShader:FS,fragmentShader:'varying vec2 v;uniform sampler2D s;void main(){vec3 c=texture2D(s,v).rgb;c=mix(vec3(0.),c,vec3(greaterThanEqual(c,vec3(0.))));gl_FragColor=vec4(min(c,vec3(30.)),1.);}'});
 const fU={s:{value:null},c:{value:rtC.texture},ca:{value:0},tm:{value:0},t:eU.time,day:rU.day,ex:{value:1},asp:cU.asp,fade:{value:1}};
@@ -282,26 +285,28 @@ let W=1,H=1,narrow=false,endY=1,sy=scrollY,Q=1,force=null,dayNow=0;
 const sunB=$('#sun');sunB.onclick=()=>{force=dayNow>.5?0:1};let lab='Day';
 function measure(){
   W=document.documentElement.clientWidth;H=innerHeight;narrow=innerWidth<900||W<H;
-  const pr=Math.min(devicePixelRatio,small?1.6:1.75)*Q;R.setPixelRatio(pr);R.setSize(W,H,false);nU.dpr.value=pr;
-  const w=Math.round(W*pr),h=Math.round(H*pr);rtA.setSize(w,h);rtB.setSize(w,h);rtC.setSize(Math.round(W*(small?.5:.62)),Math.round(H*(small?.5:.62)));bloom.setSize(w,h);const m=Math.min(1024,Math.round(h*.6));rtR.setSize(Math.round(m*Math.min(W/H,2)),m);
+  const pr=Math.min(devicePixelRatio,1.5)*Q;R.setPixelRatio(pr);R.setSize(W,H,false);nU.dpr.value=pr;
+  const w=Math.round(W*pr),h=Math.round(H*pr);rtA.setSize(w,h);rtB.setSize(w,h);rtC.setSize(Math.round(W*(small?.42:.5)),Math.round(H*(small?.42:.5)));bloom.setSize(w,h);const m=Math.min(640,Math.round(h*.5));rtR.setSize(Math.round(m*Math.min(W/H,2)),m);
   const a=W/H;sCam.aspect=a;sCam.updateProjectionMatrix();cU.asp.value=a;cam.aspect=a;cam.fov=clamp(2*Math.atan(Math.tan(20*Math.PI/180)*1.15/a)*180/Math.PI,40,72);
-  nU.span.value=Math.min(12.4,3.64*2*a*.9);secs.forEach(s=>{s.top=s.el.offsetTop;s.h=s.el.offsetHeight;s.vh=s.stage.offsetHeight});const l=secs.at(-1);endY=l.top+l.h;layPath(narrow);
+  nU.span.value=Math.min(12.4,3.64*2*a*.9);secs.forEach(s=>{s.top=s.el.offsetTop;s.h=s.el.offsetHeight;s.vh=s.stage.offsetHeight});const l=secs.at(-1);endY=l.top+l.h;layPath(narrow);spots.forEach(s=>s.w=s.el.offsetWidth);
 }
 const mouse={x:0,y:0,sx:0,sy:0,on:false};addEventListener('pointermove',e=>{mouse.on=e.pointerType!=='touch';if(!mouse.on)return;mouse.x=e.clientX/W*2-1;mouse.y=1-e.clientY/H*2});
 const pos=V(0,0,0),look=V(0,0,0),tmp=V(0,0,0);let last=performance.now(),clock=0,slow=0,frames=0;
-let snap=false;const loop=t=>{requestAnimationFrame(loop);frame(t)};
+let snap=false,tick=0,busy=0;
+// full rate while anything moves; at rest only dust and steam drift, so half the frames are enough
+const loop=t=>{requestAnimationFrame(loop);const gap=t-last;if(Math.abs(scrollY-sy)>.5||Math.abs(mouse.x-mouse.sx)+Math.abs(mouse.y-mouse.sy)>.01||wipe<1||kick>0||shown<1||clock-born<4)busy=t;if(gap<(t-busy<400?6.5:26))return;frame(t)};
 function frame(now){
   if(document.documentElement.classList.contains('plain'))return;
   const raw=now-last,dt=Math.min(.05,raw/1000);last=now;clock+=calm?0:dt;
   if(!ready||shown<1){shown=Math.min(shown+dt*.8,ready?1:goal);const s=Math.round(shown*100);$('#count').textContent=String(s).padStart(3,'0');$('#ring').style.strokeDasharray=s+' 100';$('#bead').setAttribute('transform',`rotate(${shown*360} 100 100)`);if(ready&&shown>=1){$('#load').classList.add('gone');born=calm?-9:clock+1e-6}}
   if(!ready)return;
-  sy=calm||snap?scrollY:mix(sy,scrollY,1-Math.exp(-dt*7));if(Math.abs(sy-scrollY)<.3)sy=scrollY;
+  sy=calm||snap?scrollY:mix(sy,scrollY,1-Math.exp(-dt*11));if(Math.abs(sy-scrollY)<.3)sy=scrollY;
   if(sy>endY+20)return;
   // lower the resolution a step if this device cannot keep up
-  if(shown>=1&&raw<200){slow=mix(slow,raw,.03);if(++frames>150&&slow>27&&Q>.6){Q*=.84;frames=0;measure()}}
+  if(shown>=1&&raw<200){slow=mix(slow,raw,.03);if(++frames>70&&slow>21&&Q>.55){Q*=.85;frames=0;slow=16;measure()}}
   let i=secs.findLastIndex(s=>s.top<=sy);if(i<0)i=0;const S=secs[i],free=S.h-S.vh;
   const hold=clamp((sy-S.top)/free),tr=i<secs.length-1?clamp((sy-S.top-free)/S.vh):0,u=i+tr,holdOf=k=>k<i?1:k>i?0:hold;
-  secs.forEach((s,k)=>{const o=k===i?1-sm(.05,.5,tr):k===i+1?sm(.55,.95,tr):0;s.stage.style.opacity=o;s.stage.style.visibility=o<.01?'hidden':'visible'});
+  secs.forEach((s,k)=>{const o=k===i?1-sm(.05,.5,tr):k===i+1?sm(.55,.95,tr):0;if(o!==s.o){s.o=o;s.stage.style.opacity=o;s.stage.style.visibility=o<.01?'hidden':'visible'}});
   mouse.sx=mix(mouse.sx,mouse.x,.06);mouse.sy=mix(mouse.sy,mouse.y,.06);eU.time.value=clock;
   sunB.classList.toggle('on',u>=2.6);
   const inRoom=u>=2;let cloud=u<2?sm(1.5,1.96,u):1-sm(2.15,2.85,u);if(u>=2&&u<2.15)cloud=1;
@@ -327,13 +332,13 @@ function frame(now){
     N.COVER.rotation.z=mix(0,2.78,sm(4.55,5,u)*.3+sm(0,.4,holdOf(5))*.7)*(u>6?1-sm(6,6.8,u):1);
     kick=Math.max(0,kick-dt*7);N.PAPER.position.y=N.PAPER.userData.y+kick*.0022;keys.forEach(m=>m.position.y=mix(m.position.y,m.userData.y,1-Math.exp(-dt*16)));
     N.GLOBE.rotateOnAxis(V(0,1,0),calm?0:dt*.12);const t=new Date();for(const s of Object.values(spin))s.o.rotation.z=s.a-s.f(t)*Math.PI*2;
-    N.screen.color.setScalar(mix(.85,1.15,dayNow)*(1-sm(4.6,5,u)*.6));strips.forEach(m=>m.emissiveIntensity=mix(7,3.4,dayNow));N.bulb.material.color.setRGB(mix(11,2,dayNow),mix(6.2,1.8,dayNow),mix(2.6,1.4,dayNow));
-    if(!small&&k<7){const near=u>3.45;mirror(near?.77:0,near?[N.ST_desk]:[])}else rU.ron.value=0;
-    R.setRenderTarget(rtA);R.clear();R.render(room,cam);bloom.threshold=mix(.9,1.5,dayNow);bloom.strength=mix(.34,.2,dayNow);bloom.radius=.65;fU.tm.value=1;fU.ex.value=mix(1.9,1.35,dayNow);
-    if(i===2||i===3)spots.forEach(s=>{tmp.copy(s.p).project(cam);const w=s.el.offsetWidth;s.el.style.transform=`translate(${clamp((tmp.x*.5+.5)*W-w/2,12,W-w-12)}px,${(.5-tmp.y*.5)*H-22}px)`});
+    scU.k.value=mix(.85,1.15,dayNow)*(1-sm(4.6,5,u)*.6);strips.forEach(m=>m.emissiveIntensity=mix(7,3.4,dayNow));N.bulb.material.color.setRGB(mix(11,2,dayNow),mix(6.2,1.8,dayNow),mix(2.6,1.4,dayNow));
+    if(cloud>=1)rU.ron.value=0;else if(!small&&k<7){if(snap||(tick++&1)===0||!rU.ron.value){const near=u>3.45;mirror(near?.77:0,near?[N.ST_desk]:[])}}else rU.ron.value=0;
+    R.setRenderTarget(rtA);if(cloud<1){R.clear();R.render(room,cam)}bloom.threshold=mix(.9,1.5,dayNow);bloom.strength=mix(.34,.2,dayNow);bloom.radius=.65;fU.tm.value=1;fU.ex.value=mix(1.9,1.35,dayNow);
+    if(i===2||i===3)spots.forEach(s=>{tmp.copy(s.p).project(cam);const w=s.w;s.el.style.transform=`translate(${clamp((tmp.x*.5+.5)*W-w/2,12,W-w-12)}px,${(.5-tmp.y*.5)*H-22}px)`});
   }
   if(i<=1)drawPath(sm(0,.8,holdOf(1)));
-  copyM.uniforms.s.value=rtA.texture;pass(copyM,rtB);bloom.render(R,null,rtB,dt,false);
+  if(cloud<1){copyM.uniforms.s.value=rtA.texture;pass(copyM,rtB);bloom.render(R,null,rtB,dt,false)}
   fU.ca.value=cloud;if(cloud>0){cU.a.value=cloud;cU.t.value=clock;cU.go.value=sm(1.2,2.75,u)*.75+holdOf(2)*.25;pass(cloudM,rtC)}
   fU.s.value=rtB.texture;pass(finalM,null);
 }
@@ -347,9 +352,17 @@ function frame(now){
   eU.g.value=eg;eU.r.value=er;eU.l.value=el;eg.wrapS=T.RepeatWrapping;cU.map=eU.l;cloudM.uniforms.map=eU.l;
   const pm=new T.PMREMGenerator(R);const E=t=>{t.mapping=T.EquirectangularReflectionMapping;return pm.fromEquirectangular(t).texture};room.environment=E(en);rU.envB.value=E(ed);
   furnish(g.scene,L);N.PAPER.userData.y=N.PAPER.position.y;
-  buildName();typePaper();measure();sy=scrollY;showProject(0);goal=.97;
-  // draw both worlds once behind the loader so nothing stutters later
-  R.setRenderTarget(rtA);R.render(space,sCam);cam.position.set(0,1.5,4);cam.lookAt(0,1,0);cam.updateMatrixWorld();if(!small)mirror(0,[]);R.setRenderTarget(rtA);R.render(room,cam);pass(cloudM,rtC);
+  buildName();typePaper();measure();sy=scrollY;showProject(0);goal=.97;await new Promise(r=>setTimeout(r));
+  // behind the loader: visit every stop by night and day so shaders and textures are ready before the first scroll
+  const breathe=()=>new Promise(r=>setTimeout(r)),gl=R.getContext(),px=new Uint8Array(4),sync=()=>{R.setRenderTarget(null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)};
+  shots.forEach(t=>R.initTexture(t));room.traverse(o=>{o.wasCulled=o.frustumCulled;o.frustumCulled=false});
+  R.setRenderTarget(rtA);R.render(space,sCam);pass(cloudM,rtC);sync();await breathe();
+  for(const k of small?[3,7]:[3,5,7]){for(const d of [0,1]){rU.day.value=d;N.shafts.visible=d>0;cam.position.copy(STOPS[k][0]);cam.lookAt(STOPS[k][1]);cam.updateMatrixWorld();if(!small&&k<7)mirror(k>3?.77:0,[]);R.setRenderTarget(rtA);R.clear();R.render(room,cam);pass(copyM,rtB);bloom.render(R,null,rtB,.016,false);fU.s.value=rtB.texture;pass(finalM,null);sync();await breathe()}}
+  room.traverse(o=>{o.frustumCulled=o.wasCulled});rU.day.value=0;
+  // then time the study here and choose a resolution this device can hold, instead of dropping it mid-scroll
+  cam.position.copy(STOPS[4][0]);cam.lookAt(STOPS[4][1]);cam.updateMatrixWorld();
+  const cost=()=>{const a=[];for(let i=0;i<5;i++){sync();const t=performance.now();R.setRenderTarget(rtA);R.clear();R.render(room,cam);pass(copyM,rtB);bloom.render(R,null,rtB,.016,false);pass(finalM,null);sync();a.push(performance.now()-t)}return a.sort((x,y)=>x-y)[2]};
+  for(let i=0;i<4;i++){const ms=cost();if(ms<11||Q<.6)break;Q=Math.max(.55,Q*clamp(Math.sqrt(10/ms),.7,.92));measure();await breathe()}
   let q;addEventListener('resize',()=>{clearTimeout(q);q=setTimeout(measure,80)});document.fonts.ready.then(measure);goal=1;ready=true;
 })().catch(e=>{console.error(e);plain()});
 
